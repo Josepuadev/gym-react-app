@@ -1,0 +1,35 @@
+/* Carga Tailwind entero. En v4 basta con esta línea */
+@import "tailwindcss";
+
+/*
+    @theme es la configuración de Tailwind v4, escrita directamente en CSS.
+    Cada variable --color-XXX crea clases nuevas automáticamente:
+    bg-primario, text-primario, border-primario, bg-primario/15 (con transparencia)...
+*/
+@theme {
+    --color-primario: #a3e635;   /* verde lima para acciones y acentos */
+    --color-fondo: #0f1115;      /* fondo general oscuro */
+    --color-tarjeta: #1a1d24;    /* fondo de las tarjetas */
+}
+
+/* CSS normal: estilos base que afectan a toda la página */
+body {
+    background-color: var(--color-fondo);   /* reutilizamos la variable del tema */
+    color: #f4f4f5;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+/*
+    Una clase de CSS clásico. La usamos para las "píldoras" de información:
+    se repite mucho y tiene muchos estilos, así que el JSX queda más limpio
+    escribiendo className="chip" que 8 clases de Tailwind cada vez.
+*/
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    background-color: rgb(255 255 255 / 0.06);
+}

@@ -1,0 +1,139 @@
+[
+    {
+        "id": 1,
+        "nombre": "Pecho y tríceps",
+        "descripcion": "Rutina de empuje centrada en fuerza e hipertrofia del tren superior.",
+        "nivel": "Intermedio",
+        "duracionMin": 55,
+        "ejercicios": [
+            {
+                "id": 101,
+                "nombre": "Press de banca",
+                "grupoMuscular": "Pecho",
+                "series": 4,
+                "repeticiones": "8-10",
+                "pesoKg": 60,
+                "descansoSeg": 90,
+                "notas": "Baja la barra controlada hasta rozar el pecho."
+            },
+            {
+                "id": 102,
+                "nombre": "Press inclinado con mancuernas",
+                "grupoMuscular": "Pecho superior",
+                "series": 3,
+                "repeticiones": "10-12",
+                "pesoKg": 22,
+                "descansoSeg": 75,
+                "notas": ""
+            },
+            {
+                "id": 103,
+                "nombre": "Fondos en paralelas",
+                "grupoMuscular": "Tríceps / Pecho",
+                "series": 3,
+                "repeticiones": "Al fallo",
+                "pesoKg": null,
+                "descansoSeg": 60,
+                "notas": "Inclina el torso hacia delante para dar más trabajo al pecho."
+            },
+            {
+                "id": 104,
+                "nombre": "Extensión de tríceps en polea",
+                "grupoMuscular": "Tríceps",
+                "series": 3,
+                "repeticiones": "12-15",
+                "pesoKg": 25,
+                "descansoSeg": 60,
+                "notas": ""
+            },
+            {
+                "id": 104,
+                "nombre": "Extensión de tríceps en barra",
+                "grupoMuscular": "Tríceps",
+                "series": 3,
+                "repeticiones": "33",
+                "pesoKg": 25,
+                "descansoSeg": 60,
+                "notas": ""
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "nombre": "Espalda y bíceps",
+        "descripcion": "Rutina de tirón para ganar anchura y grosor de espalda.",
+        "nivel": "Intermedio",
+        "duracionMin": 50,
+        "ejercicios": [
+            {
+                "id": 201,
+                "nombre": "Dominadas",
+                "grupoMuscular": "Espalda",
+                "series": 4,
+                "repeticiones": "6-8",
+                "pesoKg": null,
+                "descansoSeg": 90,
+                "notas": "Si no llegas, usa una banda elástica de asistencia."
+            },
+            {
+                "id": 202,
+                "nombre": "Remo con barra",
+                "grupoMuscular": "Espalda",
+                "series": 4,
+                "repeticiones": "8-10",
+                "pesoKg": 50,
+                "descansoSeg": 90,
+                "notas": ""
+            },
+            {
+                "id": 203,
+                "nombre": "Curl con barra Z",
+                "grupoMuscular": "Bíceps",
+                "series": 3,
+                "repeticiones": "10-12",
+                "pesoKg": 25,
+                "descansoSeg": 60,
+                "notas": ""
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "nombre": "Pierna completa",
+        "descripcion": "Cuádriceps, femoral y glúteo en una sola sesión.",
+        "nivel": "Avanzado",
+        "duracionMin": 65,
+        "ejercicios": [
+            {
+                "id": 301,
+                "nombre": "Sentadilla con barra",
+                "grupoMuscular": "Cuádriceps / Glúteo",
+                "series": 5,
+                "repeticiones": "5",
+                "pesoKg": 90,
+                "descansoSeg": 150,
+                "notas": "Calienta con 2 series ligeras antes."
+            },
+            {
+                "id": 302,
+                "nombre": "Peso muerto rumano",
+                "grupoMuscular": "Femoral",
+                "series": 4,
+                "repeticiones": "8",
+                "pesoKg": 70,
+                "descansoSeg": 120,
+                "notas": ""
+            },
+            {
+                "id": 303,
+                "nombre": "Zancadas",
+                "grupoMuscular": "Glúteo",
+                "series": 3,
+                "repeticiones": "12 por pierna",
+                "pesoKg": 16,
+                "descansoSeg": 75,
+                "notas": ""
+            }
+        ]
+    }
+]
