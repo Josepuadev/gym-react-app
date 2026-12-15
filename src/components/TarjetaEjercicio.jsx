@@ -37,7 +37,7 @@ function TarjetaEjercicio({ ejercicio, numero }) {
             <div className="flex items-start gap-3">
                 {/* Círculo con el número del ejercicio. bg-primario/15 = color del tema al 15% */}
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primario/15 text-sm font-bold text-primario">
-                    {numero}
+                    {numero} 
                 </span>
 
                 <div className="flex-1">

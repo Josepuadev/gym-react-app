@@ -45,16 +45,6 @@
                 "pesoKg": 25,
                 "descansoSeg": 60,
                 "notas": ""
-            },
-            {
-                "id": 104,
-                "nombre": "Extensión de tríceps en barra",
-                "grupoMuscular": "Tríceps",
-                "series": 3,
-                "repeticiones": "33",
-                "pesoKg": 25,
-                "descansoSeg": 60,
-                "notas": ""
             }
         ]
     },

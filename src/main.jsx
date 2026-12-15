@@ -4,6 +4,13 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 // Importar un CSS aquí lo aplica a TODA la app
 import './index.css'
+
+/*
+    BrowserRouter vigila la URL del navegador y avisa a la app cuando cambia.
+    Tiene que envolver a TODA la app para que cualquier componente
+    pueda usar rutas, enlaces, etc.
+*/
+import { BrowserRouter } from 'react-router'
 import App from './App.jsx'
 
 /*
@@ -13,6 +20,8 @@ import App from './App.jsx'
 */
 createRoot(document.getElementById('root')).render(
     <StrictMode>
-        <App />
+       <BrowserRouter>
+             <App />
+       </BrowserRouter>
     </StrictMode>,
 )
