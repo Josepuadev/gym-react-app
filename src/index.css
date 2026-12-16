@@ -10,6 +10,8 @@
     --color-primario: #a3e635;   /* verde lima para acciones y acentos */
     --color-fondo: #0f1115;      /* fondo general oscuro */
     --color-tarjeta: #1a1d24;    /* fondo de las tarjetas */
+    --color-acento: #3b9cff;   /* azul estilo Hevy → bg-acento, text-acento... */
+    --color-hecho: #22c55e;    /* verde de serie completada → bg-hecho, bg-hecho/15... */
 }
 
 /* CSS normal: estilos base que afectan a toda la página */
@@ -32,4 +34,19 @@ body {
     border-radius: 9999px;
     font-size: 0.75rem;
     background-color: rgb(255 255 255 / 0.06);
+}
+
+/*
+    Los <input type="number"> traen unas flechitas para subir y bajar el número.
+    En móvil no sirven y descuadran la fila, así que las ocultamos.
+*/
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;   /* Firefox */
+    appearance: textfield;
 }

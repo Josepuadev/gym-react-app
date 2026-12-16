@@ -74,8 +74,11 @@ function PantallaRutina() {
                 ))}
             </section>
 
-            {/* Ahora es un botón normal al final de la lista (ya no "fixed") */}
-            <button className="mt-6 w-full rounded-2xl bg-primario py-4 font-bold text-black active:scale-[0.98]">
+                        {/* Navega a la pantalla de entrenamiento de ESTA rutina */}
+            <button
+                onClick={() => navigate(`/rutinas/${rutina.id}/entrenar`)}
+                className="mt-6 w-full rounded-2xl bg-primario py-4 font-bold text-black active:scale-[0.98]"
+            >
                 Empezar rutina
             </button>
         </div>
