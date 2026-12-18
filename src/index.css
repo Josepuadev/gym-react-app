@@ -50,3 +50,40 @@ input[type="number"] {
     -moz-appearance: textfield;   /* Firefox */
     appearance: textfield;
 }
+
+/*
+    @keyframes define una animación por pasos: de "from" (inicio) a "to" (final).
+    Entrada: la caja crece de pequeña a su tamaño normal y aparece (fade in).
+*/
+@keyframes modal-entrada {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Salida: lo contrario, encoge y desaparece (fade out) */
+@keyframes modal-salida {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+}
+
+/* Clases que aplican cada animación. ease-out frena al final y ease-in arranca suave */
+.modal-entrada {
+    animation: modal-entrada 250ms ease-out;
+}
+
+/* "forwards" hace que se quede en el estado final (invisible) hasta que React lo quite */
+.modal-salida {
+    animation: modal-salida 200ms ease-in forwards;
+}

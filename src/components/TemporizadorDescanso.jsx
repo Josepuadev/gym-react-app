@@ -6,7 +6,7 @@ import { formatearReloj } from '../utils/tiempo.js'
 */
 function TemporizadorDescanso({ segundos, onSumar, onSaltar }) {
     return (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-tarjeta px-4 pb-6 pt-4">
+        <div className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-tarjeta px-4 pb-6 pt-4">
             <div className="mx-auto flex max-w-md items-center justify-between gap-2">
                 <button onClick={() => onSumar(-15)} className="rounded-xl bg-white/5 px-4 py-2 font-semibold">
                     −15
