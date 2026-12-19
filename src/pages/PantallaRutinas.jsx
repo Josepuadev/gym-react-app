@@ -4,12 +4,12 @@ import TarjetaRutina from '../components/TarjetaRutina.jsx'
 function PantallaRutinas() {
     return (
         <div>
-            <header className="mb-6">
-                <h1 className="text-3xl font-bold">Entrenamientos</h1>
-                <p className="mt-2 text-sm text-zinc-400">Elige la rutina que quieres hacer hoy.</p>
+            <header className="mb-8">
+                <p className="etiqueta">Agogé</p>
+                <h1 className="titulo mt-2 text-3xl">Entrenamientos</h1>
+                <p className="mt-3 text-sm text-zinc-400">Elige el combate de hoy.</p>
             </header>
 
-            {/* El mismo patrón .map() + key que ya usamos con los ejercicios */}
             <section className="flex flex-col gap-3">
                 {rutinas.map((rutina) => (
                     <TarjetaRutina key={rutina.id} rutina={rutina} />

@@ -1,13 +1,34 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>gym-react-app</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+
+        <!-- viewport-fit=cover: la app ocupa también la zona de la "barbilla" del iPhone -->
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+        <!-- Color de la barra del navegador en el móvil -->
+        <meta name="theme-color" content="#12100e" />
+
+        <!-- preconnect: abre antes la conexión con Google Fonts para que las fuentes carguen más rápido -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+        <!--
+            Tres fuentes:
+            - Cinzel: inspirada en las inscripciones romanas en piedra → títulos
+            - Barlow Condensed: estrecha y atlética → números (kg, reps, tiempo)
+            - Inter: limpia y muy legible → texto normal
+        -->
+        <link
+            href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+            rel="stylesheet"
+        />
+
+        <title>Agogé</title>
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="module" src="/src/main.jsx"></script>
+    </body>
 </html>

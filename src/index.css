@@ -1,60 +1,119 @@
-/* Carga Tailwind entero. En v4 basta con esta línea */
 @import "tailwindcss";
 
-/*
-    @theme es la configuración de Tailwind v4, escrita directamente en CSS.
-    Cada variable --color-XXX crea clases nuevas automáticamente:
-    bg-primario, text-primario, border-primario, bg-primario/15 (con transparencia)...
-*/
+/* ====================================================================
+    TEMA: si algún día quieres otro estilo, casi todo se cambia aquí
+==================================================================== */
 @theme {
-    --color-primario: #a3e635;   /* verde lima para acciones y acentos */
-    --color-fondo: #0f1115;      /* fondo general oscuro */
-    --color-tarjeta: #1a1d24;    /* fondo de las tarjetas */
-    --color-acento: #3b9cff;   /* azul estilo Hevy → bg-acento, text-acento... */
-    --color-hecho: #22c55e;    /* verde de serie completada → bg-hecho, bg-hecho/15... */
+    /* ---------- FUENTES → clases font-sans, font-titulo, font-numeros ---------- */
+    --font-sans: "Inter", system-ui, sans-serif;        /* sobrescribe la fuente por defecto */
+    --font-titulo: "Cinzel", Georgia, serif;
+    --font-numeros: "Barlow Condensed", system-ui, sans-serif;
+
+    /* ---------- COLORES PROPIOS ---------- */
+    --color-fondo: #12100e;      /* negro cálido, como el barniz de la cerámica */
+    --color-tarjeta: #1d1a17;
+    --color-hueso: #ece3d3;      /* texto principal */
+    --color-arcilla: #e3cfae;    /* arcilla clara, para destacar textos */
+    --color-primario: #c8643b;   /* TERRACOTA: acciones */
+    --color-acento: #b08d57;     /* BRONCE: detalles y decoración */
+    --color-hecho: #7f8f52;      /* OLIVA: completado */
+    --color-peligro: #9b2f22;    /* sangre seca: borrar */
+
+    /*
+        Grises cálidos con suficiente CONTRASTE sobre el fondo oscuro.
+        Regla: el texto normal necesita al menos 4.5:1 respecto al fondo.
+        Puedes comprobar cualquier pareja de colores en webaim.org/resources/contrastchecker
+    */
+    --color-zinc-300: #e0d8cb;
+    --color-zinc-400: #bcb2a3;
+    --color-zinc-500: #a3998a;
+    --color-zinc-600: #8a8073;
 }
 
-/* CSS normal: estilos base que afectan a toda la página */
-body {
-    background-color: var(--color-fondo);   /* reutilizamos la variable del tema */
-    color: #f4f4f5;
-    font-family: system-ui, -apple-system, sans-serif;
+/* ====================================================================
+    CAPAS: Tailwind ordena su CSS en capas (base → components → utilities).
+    Si metemos nuestras clases en "components", las utilidades
+    (h-2, text-xs...) pueden sobrescribirlas cuando haga falta.
+==================================================================== */
+
+/* ---------- BASE: estilos de las etiquetas HTML ---------- */
+@layer base {
+    body {
+        min-height: 100vh;
+        background-color: var(--color-fondo);
+        /* Un resplandor terracota muy suave arriba: da calidez sin que se note */
+        background-image: radial-gradient(ellipse at top, rgb(200 100 59 / 0.07), transparent 55%);
+        background-repeat: no-repeat;
+        color: var(--color-hueso);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;   /* letras más finas en Mac/iPhone */
+    }
+
+    /* Quitamos las flechitas de los <input type="number"> */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
 }
 
-/*
-    Una clase de CSS clásico. La usamos para las "píldoras" de información:
-    se repite mucho y tiene muchos estilos, así que el JSX queda más limpio
-    escribiendo className="chip" que 8 clases de Tailwind cada vez.
-*/
-.chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.25rem 0.75rem;
-    border-radius: 9999px;
-    font-size: 0.75rem;
-    background-color: rgb(255 255 255 / 0.06);
+/* ---------- COMPONENTS: nuestros patrones reutilizables ---------- */
+@layer components {
+    /* Títulos "tallados en piedra": Cinzel en mayúsculas con aire entre letras */
+    .titulo {
+        font-family: var(--font-titulo);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+    }
+
+    /* Etiquetas pequeñas en bronce: nivel, secciones... */
+    .etiqueta {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.22em;
+        color: var(--color-acento);
+    }
+
+    /* Píldoras de información, ahora sobrias: borde de bronce y números atléticos */
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.3rem 0.7rem;
+        border: 1px solid rgb(176 141 87 / 0.3);
+        border-radius: 2px;
+        font-family: var(--font-numeros);
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--color-zinc-300);
+    }
+
+    /*
+        GRECA (meandro griego): una franja decorativa que se repite en horizontal.
+        Usamos el dibujo como MÁSCARA y lo pintamos con currentColor, así que
+        el color se controla con clases normales: text-acento, text-acento/30...
+        El SVG va dentro de la URL, codificado (%3C = <, %3E = >).
+    */
+    .greca {
+        height: 0.6rem;
+        background-color: currentColor;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M0 1H14M0 13H14M2 13V4H11V10H6V7H8'/%3E%3C/svg%3E") left center / auto 100% repeat-x;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M0 1H14M0 13H14M2 13V4H11V10H6V7H8'/%3E%3C/svg%3E") left center / auto 100% repeat-x;
+    }
 }
 
-/*
-    Los <input type="number"> traen unas flechitas para subir y bajar el número.
-    En móvil no sirven y descuadran la fila, así que las ocultamos.
-*/
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-input[type="number"] {
-    -moz-appearance: textfield;   /* Firefox */
-    appearance: textfield;
-}
-
-/*
-    @keyframes define una animación por pasos: de "from" (inicio) a "to" (final).
-    Entrada: la caja crece de pequeña a su tamaño normal y aparece (fade in).
-*/
+/* ====================================================================
+    ANIMACIONES DEL MODAL (igual que antes)
+==================================================================== */
 @keyframes modal-entrada {
     from {
         opacity: 0;
@@ -66,7 +125,6 @@ input[type="number"] {
     }
 }
 
-/* Salida: lo contrario, encoge y desaparece (fade out) */
 @keyframes modal-salida {
     from {
         opacity: 1;
@@ -78,12 +136,31 @@ input[type="number"] {
     }
 }
 
-/* Clases que aplican cada animación. ease-out frena al final y ease-in arranca suave */
 .modal-entrada {
     animation: modal-entrada 250ms ease-out;
 }
 
-/* "forwards" hace que se quede en el estado final (invisible) hasta que React lo quite */
 .modal-salida {
     animation: modal-salida 200ms ease-in forwards;
+}
+
+/*
+    El laurel de la victoria aparece creciendo y girando un poco.
+    - 150ms de retraso: deja que el modal termine de abrirse antes.
+    - "both": durante el retraso se queda en el estado "from" (invisible).
+      Sin esto, se vería un instante y luego desaparecería para animarse.
+*/
+@keyframes aparecer-laurel {
+    from {
+        opacity: 0;
+        transform: scale(0.6) rotate(-8deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+.aparecer-laurel {
+    animation: aparecer-laurel 600ms 150ms ease-out both;
 }

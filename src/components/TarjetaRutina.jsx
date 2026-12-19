@@ -1,29 +1,35 @@
 import { Link } from 'react-router'
 
 /*
-    Toda la tarjeta es un <Link>: al pulsarla, la URL pasa a /rutinas/ID
-    y React Router pinta PantallaRutina.
+    destacada = false → prop opcional con valor por defecto.
+    Al usarla basta con escribir <TarjetaRutina destacada />:
+    una prop sin valor equivale a destacada={true}.
 */
-function TarjetaRutina({ rutina }) {
+function TarjetaRutina({ rutina, destacada = false }) {
     return (
         <Link
-            // Template string: construimos la URL con el id de la rutina
             to={`/rutinas/${rutina.id}`}
-            className="block rounded-2xl bg-tarjeta p-4 transition active:scale-[0.98]"
+            /*
+                "group" marca este elemento como GRUPO: los hijos pueden
+                reaccionar a su hover con group-hover:...
+                Esquinas casi rectas (rounded-sm): más sobrio y "de piedra".
+            */
+            className={`group block rounded-sm border bg-tarjeta p-5 transition active:scale-[0.99]
+                ${destacada ? 'border-primario/50' : 'border-acento/15'}`}
         >
-            <div className="flex items-center justify-between">
-                <div>
-                    <p className="text-xs font-semibold uppercase tracking-widest text-primario">
-                        {rutina.nivel}
-                    </p>
-                    <h2 className="mt-1 text-lg font-bold">{rutina.nombre}</h2>
+            <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                    <p className="etiqueta">{rutina.nivel}</p>
+                    <h2 className="titulo mt-2 text-lg leading-tight">{rutina.nombre}</h2>
                 </div>
-                <span className="text-2xl text-zinc-500">›</span>
+
+                {/* La flecha se mueve un poco a la derecha al pasar el ratón por la tarjeta */}
+                <span className="mt-1 text-xl text-acento transition-transform group-hover:translate-x-1">→</span>
             </div>
 
-            <div className="mt-3 flex gap-2">
-                <span className="chip">⏱ {rutina.duracionMin} min</span>
-                <span className="chip">🏋️ {rutina.ejercicios.length} ejercicios</span>
+            <div className="mt-4 flex flex-wrap gap-2">
+                <span className="chip">{rutina.duracionMin} min</span>
+                <span className="chip">{rutina.ejercicios.length} ejercicios</span>
             </div>
         </Link>
     )

@@ -1,8 +1,4 @@
 import { useState, useEffect } from 'react'
-/*
-    createPortal viene de react-dom (no de react) porque trabaja con el DOM real.
-    createPortal(jsx, elementoDestino) pinta ese JSX dentro de elementoDestino.
-*/
 import { createPortal } from 'react-dom'
 
 function ModalPantallaCompleta({ titulo, onCerrar, children }) {
@@ -24,12 +20,6 @@ function ModalPantallaCompleta({ titulo, onCerrar, children }) {
         }
     }
 
-    /*
-        Para React, el modal sigue siendo HIJO de quien lo usa: recibe sus props,
-        y los eventos y el estado funcionan igual. Solo cambia DÓNDE aparece en el HTML.
-        Como cada modal se añade al final del <body>, el último que se abre
-        queda encima de los anteriores.
-    */
     return createPortal(
         <div
             role="dialog"
@@ -38,18 +28,23 @@ function ModalPantallaCompleta({ titulo, onCerrar, children }) {
             className={`fixed inset-0 z-30 overflow-y-auto bg-fondo ${cerrando ? 'modal-salida' : 'modal-entrada'}`}
         >
             <div className="mx-auto max-w-md px-4 pb-32">
-                <header className="sticky top-0 z-10 flex items-center gap-3 bg-fondo/95 py-4 backdrop-blur">
-                    <button
-                        onClick={() => setCerrando(true)}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/5 text-lg"
-                        aria-label="Cerrar"
-                    >
-                        ✕
-                    </button>
-                    <h2 className="truncate text-lg font-semibold">{titulo}</h2>
+                <header className="sticky top-0 z-10 bg-fondo/95 pt-4 backdrop-blur">
+                    <div className="flex items-center gap-3 pb-4">
+                        {/* X cuadrada con borde de bronce, en vez del círculo gris */}
+                        <button
+                            onClick={() => setCerrando(true)}
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-acento/30 text-acento"
+                            aria-label="Cerrar"
+                        >
+                            ✕
+                        </button>
+                        <h2 className="titulo truncate text-sm">{titulo}</h2>
+                    </div>
+                    {/* La greca hace de borde inferior de la cabecera */}
+                    <div className="greca text-acento/25" />
                 </header>
 
-                {children}
+                <div className="pt-5">{children}</div>
             </div>
         </div>,
         document.body,

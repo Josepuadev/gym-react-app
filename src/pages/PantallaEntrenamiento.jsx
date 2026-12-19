@@ -5,6 +5,7 @@ import ItemEjercicio from '../components/ItemEjercicio.jsx'
 import DetalleEjercicio from '../components/DetalleEjercicio.jsx'
 import ModalPantallaCompleta from '../components/ModalPantallaCompleta.jsx'
 import TemporizadorDescanso from '../components/TemporizadorDescanso.jsx'
+import ResumenVictoria from '../components/ResumenVictoria.jsx'
 import { formatearDuracion } from '../utils/tiempo.js'
 
 /* ====================================================================
@@ -17,12 +18,6 @@ function nuevoId() {
     return contadorId
 }
 
-/*
-    Cada serie guarda:
-    - kg / reps: lo que el usuario escribe (texto, empieza vacío)
-    - sugerencia: valores en gris que se aceptan al marcar el check sin escribir
-    - anterior: lo que hiciste la última vez (null hasta tener persistencia)
-*/
 function crearSerie(sugerencia) {
     return { id: nuevoId(), kg: '', reps: '', hecha: false, anterior: null, sugerencia }
 }
@@ -31,8 +26,6 @@ function prepararEjercicios(rutina) {
     if (!rutina) return []
 
     return rutina.ejercicios.map((ejercicio) => {
-        // La primera sugerencia sale del objetivo de la rutina.
-        // parseInt('Al fallo') da NaN, que es "falsy", y entonces || usa ''
         const sugerenciaInicial = {
             kg: ejercicio.pesoKg === null ? '' : String(ejercicio.pesoKg),
             reps: String(parseInt(ejercicio.repeticiones) || ''),
@@ -44,10 +37,20 @@ function prepararEjercicios(rutina) {
             grupoMuscular: ejercicio.grupoMuscular,
             descansoSeg: ejercicio.descansoSeg,
             notas: ejercicio.notas,
-            notasUsuario: '',   // lo que escribe el usuario en esta sesión
+            notasUsuario: '',
             series: Array.from({ length: ejercicio.series }, () => crearSerie(sugerenciaInicial)),
         }
     })
+}
+
+// Pequeño componente para cada dato de la cabecera
+function Estadistica({ etiqueta, valor, destacado = false }) {
+    return (
+        <div>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">{etiqueta}</p>
+            <p className={`font-numeros text-xl font-semibold ${destacado ? 'text-primario' : ''}`}>{valor}</p>
+        </div>
+    )
 }
 
 /* ====================================================================
@@ -62,15 +65,15 @@ function PantallaEntrenamiento() {
     const [ejercicios, setEjercicios] = useState(() => prepararEjercicios(rutina))
     const [segundos, setSegundos] = useState(0)
     const [descanso, setDescanso] = useState(null)
-
-    /*
-        Guardamos el ID del ejercicio abierto, NO una copia del ejercicio.
-        Así el modal siempre lee la versión actual del array "ejercicios"
-        y se actualiza al marcar series. null = modal cerrado.
-    */
     const [ejercicioAbiertoId, setEjercicioAbiertoId] = useState(null)
 
-    // Cronómetro general (igual que antes)
+    /*
+        NUEVO: "foto" del cronómetro al pulsar Terminar.
+        null = la victoria no se muestra. Un número = se muestra con esa duración.
+        Así un solo estado nos dice SI se muestra y QUÉ tiempo enseñar.
+    */
+    const [tiempoFinal, setTiempoFinal] = useState(null)
+
     useEffect(() => {
         const intervalo = setInterval(() => {
             setSegundos((anterior) => anterior + 1)
@@ -78,7 +81,6 @@ function PantallaEntrenamiento() {
         return () => clearInterval(intervalo)
     }, [])
 
-    // Cuenta atrás del descanso (igual que antes)
     useEffect(() => {
         if (descanso === null) return
         const temporizador = setTimeout(() => {
@@ -87,6 +89,7 @@ function PantallaEntrenamiento() {
         return () => clearTimeout(temporizador)
     }, [descanso])
 
+    // Recuerda: el return temprano siempre DESPUÉS de todos los hooks
     if (!rutina) {
         return <p className="pt-10 text-center">Esta rutina no existe.</p>
     }
@@ -97,12 +100,13 @@ function PantallaEntrenamiento() {
         (suma, serie) => suma + Number(serie.kg || 0) * Number(serie.reps || 0),
         0,
     )
-    // find devuelve undefined si el id es null: perfecto para saber si mostrar el modal
     const ejercicioAbierto = ejercicios.find((ejercicio) => ejercicio.id === ejercicioAbiertoId)
+    const ejerciciosCompletados = ejercicios.filter(
+        (ejercicio) => ejercicio.series.length > 0 && ejercicio.series.every((serie) => serie.hecha),
+    ).length
 
     /* ---------- ACCIONES ---------- */
 
-    // Cambia un ejercicio concreto aplicándole la función "transformar"
     function actualizarEjercicio(ejercicioId, transformar) {
         setEjercicios((anteriores) =>
             anteriores.map((ejercicio) => (ejercicio.id === ejercicioId ? transformar(ejercicio) : ejercicio)),
@@ -120,25 +124,21 @@ function PantallaEntrenamiento() {
 
     function alternarSerie(ejercicioId, serieId) {
         const ejercicio = ejercicios.find((e) => e.id === ejercicioId)
-        // findIndex: como find, pero devuelve la POSICIÓN (o -1 si no existe)
         const indice = ejercicio.series.findIndex((s) => s.id === serieId)
         const serie = ejercicio.series[indice]
         const marcando = !serie.hecha
 
-        // Lo escrito tiene prioridad; si está vacío, aceptamos la sugerencia
         const kgFinal = serie.kg || serie.sugerencia.kg
         const repsFinal = serie.reps || serie.sugerencia.reps
 
         actualizarEjercicio(ejercicioId, (ej) => ({
             ...ej,
             series: ej.series.map((s, i) => {
-                // La serie que hemos pulsado
                 if (i === indice) {
                     return marcando
                         ? { ...s, hecha: true, kg: kgFinal, reps: repsFinal }
                         : { ...s, hecha: false }
                 }
-                // La SIGUIENTE serie: recibe estos valores como nueva sugerencia
                 if (marcando && i === indice + 1 && !s.hecha) {
                     return { ...s, sugerencia: { kg: kgFinal, reps: repsFinal } }
                 }
@@ -153,7 +153,6 @@ function PantallaEntrenamiento() {
 
     function agregarSerie(ejercicioId) {
         actualizarEjercicio(ejercicioId, (ejercicio) => {
-            // .at(-1) = último elemento del array (undefined si está vacío)
             const ultima = ejercicio.series.at(-1)
             const sugerencia = ultima
                 ? { kg: ultima.kg || ultima.sugerencia.kg, reps: ultima.reps || ultima.sugerencia.reps }
@@ -164,7 +163,6 @@ function PantallaEntrenamiento() {
     }
 
     function borrarSerie(ejercicioId, serieId) {
-        // filter crea un array NUEVO sin la serie borrada. Los números se recolocan solos
         actualizarEjercicio(ejercicioId, (ejercicio) => ({
             ...ejercicio,
             series: ejercicio.series.filter((serie) => serie.id !== serieId),
@@ -178,7 +176,6 @@ function PantallaEntrenamiento() {
     function cambiarDescansoEjercicio(ejercicioId, cantidad) {
         actualizarEjercicio(ejercicioId, (ejercicio) => ({
             ...ejercicio,
-            // Math.max / Math.min lo limitan entre 0 s y 10 min
             descansoSeg: Math.min(600, Math.max(0, ejercicio.descansoSeg + cantidad)),
         }))
     }
@@ -188,67 +185,75 @@ function PantallaEntrenamiento() {
         setDescanso(nuevo > 0 ? nuevo : null)
     }
 
+    function terminar() {
+        setDescanso(null)          // paramos el descanso para que no tape el resumen
+        setTiempoFinal(segundos)   // guardamos la "foto" del tiempo
+    }
+
     /* ---------- RENDER ---------- */
     return (
         <div className="mx-auto min-h-screen max-w-md pb-32">
-            <header className="sticky top-0 z-10 border-b border-white/10 bg-fondo/95 px-4 py-3 backdrop-blur">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <button onClick={() => navigate(-1)} className="text-xl text-zinc-300" aria-label="Volver">
-                            ⌄
+            {/* ---------- CABECERA ---------- */}
+            <header className="sticky top-0 z-10 bg-fondo/95 px-4 pt-3 backdrop-blur">
+                <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <button
+                            onClick={() => navigate(-1)}
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-acento/30 text-acento"
+                            aria-label="Volver"
+                        >
+                            ←
                         </button>
-                        <h1 className="font-semibold">{rutina.nombre}</h1>
+                        <h1 className="titulo truncate text-sm">{rutina.nombre}</h1>
                     </div>
+
                     <button
-                        onClick={() => navigate('/rutinas')}
-                        className="rounded-full bg-acento px-5 py-1.5 font-semibold text-white"
+                        onClick={terminar}
+                        className="titulo shrink-0 rounded-sm bg-primario px-4 py-2 text-xs tracking-[0.2em] text-fondo"
                     >
                         Terminar
                     </button>
                 </div>
 
-                <div className="mt-3 grid grid-cols-3 text-sm">
-                    <div>
-                        <p className="text-xs text-zinc-500">Duración</p>
-                        <p className="font-medium text-acento">{formatearDuracion(segundos)}</p>
-                    </div>
-                    <div>
-                        <p className="text-xs text-zinc-500">Volumen</p>
-                        <p className="font-medium">{volumen.toLocaleString('es-ES')} kg</p>
-                    </div>
-                    <div>
-                        <p className="text-xs text-zinc-500">Series</p>
-                        <p className="font-medium">{seriesHechas.length}</p>
-                    </div>
+                <div className="mt-4 grid grid-cols-3 pb-3">
+                    <Estadistica etiqueta="Duración" valor={formatearDuracion(segundos)} destacado />
+                    <Estadistica etiqueta="Volumen" valor={`${volumen.toLocaleString('es-ES')} kg`} />
+                    <Estadistica etiqueta="Series" valor={seriesHechas.length} />
                 </div>
+
+                {/* -mx-4 compensa el px-4 del header para que la greca ocupe todo el ancho */}
+                <div className="greca -mx-4 text-acento/30" />
             </header>
 
-            {/* ---------- LISTADO DE EJERCICIOS ---------- */}
-            <section className="flex flex-col gap-3 px-4 pt-4">
-                {ejercicios.map((ejercicio) => (
+            {/* ---------- LISTADO ---------- */}
+            <section className="flex flex-col gap-3 px-4 pt-6">
+                <h2 className="etiqueta mb-1">
+                    Ejercicios · {ejerciciosCompletados}/{ejercicios.length} completados
+                </h2>
+
+                {ejercicios.map((ejercicio, indice) => (
                     <ItemEjercicio
                         key={ejercicio.id}
                         ejercicio={ejercicio}
+                        numero={indice + 1}
                         onAbrir={() => setEjercicioAbiertoId(ejercicio.id)}
                     />
                 ))}
 
-                {/* Lo conectaremos cuando tengamos un catálogo de ejercicios */}
                 <button
                     disabled
-                    className="mt-2 w-full rounded-2xl border-2 border-dashed border-white/15 py-5 font-semibold text-zinc-500"
+                    className="titulo mt-2 w-full rounded-sm border border-dashed border-acento/20 py-5 text-xs tracking-[0.2em] text-zinc-600"
                 >
                     + Agregar ejercicio (próximamente)
                 </button>
             </section>
 
-            {/* ---------- MODAL DE DETALLE ---------- */}
+            {/* ---------- MODAL DEL EJERCICIO ---------- */}
             {ejercicioAbierto && (
                 <ModalPantallaCompleta
                     titulo={ejercicioAbierto.nombre}
                     onCerrar={() => setEjercicioAbiertoId(null)}
                 >
-                    {/* Todo esto llega al modal como "children" */}
                     <DetalleEjercicio
                         ejercicio={ejercicioAbierto}
                         onCambiarSerie={(serieId, campo, valor) =>
@@ -258,7 +263,21 @@ function PantallaEntrenamiento() {
                         onAgregarSerie={() => agregarSerie(ejercicioAbierto.id)}
                         onCambiarDescanso={(cantidad) => cambiarDescansoEjercicio(ejercicioAbierto.id, cantidad)}
                         onCambiarNotas={(texto) => cambiarNotas(ejercicioAbierto.id, texto)}
+                    />
+                </ModalPantallaCompleta>
+            )}
 
+            {/* ---------- VICTORIA ---------- */}
+            {tiempoFinal !== null && (
+                <ModalPantallaCompleta titulo="Fin del combate" onCerrar={() => setTiempoFinal(null)}>
+                    <ResumenVictoria
+                        rutina={rutina.nombre}
+                        segundos={tiempoFinal}
+                        volumen={volumen}
+                        series={seriesHechas.length}
+                        ejerciciosCompletados={ejerciciosCompletados}
+                        totalEjercicios={ejercicios.length}
+                        onSalir={() => navigate('/rutinas')}
                     />
                 </ModalPantallaCompleta>
             )}
